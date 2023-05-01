@@ -1,3 +1,4 @@
+using Android.Content.Res;
 using Android.Graphics;
 
 namespace Blinkshot.Animations
@@ -8,7 +9,10 @@ namespace Blinkshot.Animations
         protected override int Width => 90;
         protected override int Height => 90;
 
-        public EnemyRammer(int frameWidth, int frameHeight, Bitmap bitmap, Sprite target, Vector initVector) : base(frameWidth, frameHeight, bitmap, target, initVector) { }
+        public EnemyRammer(int frameWidth, int frameHeight, Resources resources, Sprite target, Vector initVector) : base(frameWidth, frameHeight, resources, target, initVector)
+        {
+            SetBitmap(BitmapFactory.DecodeResource(resources, Resource.Drawable.Rammer));
+        }
 
         public override void CalculateNextPosition()
         {

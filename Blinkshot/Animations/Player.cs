@@ -1,3 +1,4 @@
+using Android.Content.Res;
 using Android.Graphics;
 
 namespace Blinkshot.Animations
@@ -12,7 +13,10 @@ namespace Blinkshot.Animations
 
         private AbilityHandler dash = new AbilityHandler(20);
 
-        public Player(int frameWidth, int frameHeight, Bitmap bitmap, Vector initVector) : base(frameWidth, frameHeight, bitmap, initVector) { }
+        public Player(int frameWidth, int frameHeight, Resources resources, Vector initVector) : base(frameWidth, frameHeight, resources, initVector)
+        {
+            SetBitmap(BitmapFactory.DecodeResource(resources, Resource.Drawable.Player));
+        }
 
         public override void Draw(Canvas canvas)
         {
