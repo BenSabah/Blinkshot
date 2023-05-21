@@ -178,7 +178,6 @@ namespace Blinkshot.Animations
             }
 
             return false;
-
         }
 
         public void ResetLocation()
