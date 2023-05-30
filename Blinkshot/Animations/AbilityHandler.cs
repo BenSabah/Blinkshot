@@ -43,7 +43,5 @@ namespace Blinkshot.Animations
         {
             this.CoolDownTimeLeft = this.Cooldown;
         }
-
-
     }
 }
