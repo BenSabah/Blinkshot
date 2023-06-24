@@ -44,19 +44,9 @@ namespace Blinkshot
             return new Point(point.X + x, point.Y + y);
         }
 
-        public static Bitmap[] CalculateBitmaps(Bitmap originlBitmap, int bitmapAngles, int width, int height)
+        public static Bitmap ScaleBitmap(Bitmap originalBitmap, int width, int height)
         {
-            Bitmap[] rotatedBitmaps = new Bitmap[bitmapAngles];
-            for (int i = 0; i < bitmapAngles; i++)
-            {
-                float degree = 360 / bitmapAngles * i;
-                Matrix matrix = new Matrix();
-                matrix.PostRotate(degree);
-                Bitmap scaledBitmap = Bitmap.CreateScaledBitmap(originlBitmap, width, height, true);
-                Bitmap rotatedBitmap = Bitmap.CreateBitmap(scaledBitmap, 0, 0, scaledBitmap.Width, scaledBitmap.Height, matrix, true);
-                rotatedBitmaps[i] = rotatedBitmap;
-            }
-            return rotatedBitmaps;
+            return Bitmap.CreateScaledBitmap(originalBitmap, width, height, true);
         }
 
         public static float RadiansToDegrees(double radians)
@@ -93,12 +83,14 @@ namespace Blinkshot
 
         public static bool IsLineLineColliding(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4)
         {
-            // calculate the direction of the lines
-            float uA = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / ((y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1));
-            float uB = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / ((y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1));
+            float denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+            if (denom == 0f)
+                return false;
 
-            // if uA and uB are between 0-1, lines are colliding
-            return uA >= 0 && uA <= 1 && uB >= 0 && uB <= 1;
+            float uA = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+            float uB = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
+
+            return uA >= 0f && uA <= 1f && uB >= 0f && uB <= 1f;
         }
 
         public static Point GetBorderPoint(Point origin, Point target, int frameWidth, int frameHeight)

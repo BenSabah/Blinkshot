@@ -28,14 +28,6 @@ namespace Blinkshot.Animations
         {
             CalculateNextLocation(1, false);
         }
-
-        public bool IsOutsideBorder()
-        {
-            int jumpX = CalculateXJump();
-            int jumpY = CalculateYJump();
-
-            return IsTouchingLeftBorder(jumpX) || IsTouchingRightBorder(jumpX) || IsTouchingTopBorder(jumpY) || IsTouchingBottomBorder(jumpY);
-        }
     }
 }
 

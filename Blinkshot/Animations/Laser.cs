@@ -38,12 +38,12 @@ namespace Blinkshot.Animations
 
         public Laser(int frameWidth, int frameHeight, Resources resources, Sprite target, Vector initVector) : base(frameWidth, frameHeight, resources, target, initVector) { }
 
-        public new bool IsColliding(Sprite other)
+        public override bool IsColliding(Sprite other)
         {
             return this.isAlive &&
                 (this.borderPoint != null) &&
                 this.shotAbility.IsActive() &&
-                Utils.IsLineRectColliding(this.GetCenterPoint(), this.borderPoint, target.GetRect());
+                Utils.IsLineRectColliding(this.GetCenterPoint(), this.borderPoint, other.GetRect());
         }
 
         public override void Draw(Canvas canvas)
@@ -92,7 +92,7 @@ namespace Blinkshot.Animations
             }
         }
 
-        public new void Reset()
+        public override void Reset()
         {
             base.Reset();
             borderPoint = null;

@@ -14,10 +14,5 @@ namespace Blinkshot
             this.Y = y;
             this.Angle = angle;
         }
-
-        public PointF GetPointF()
-        {
-            return new PointF(this.X, this.Y);
-        }
     }
 }

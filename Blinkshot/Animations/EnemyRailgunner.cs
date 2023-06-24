@@ -20,21 +20,19 @@ namespace Blinkshot.Animations
             laser = new Laser(frameWidth, frameHeight, resources, target, initVector);
         }
 
-        public void CalculateNextMovement()
+        public override void CalculateNextMovement()
         {
             CalculateNextSpriteAngle();
             CalculateNextPosition();
             laser.CalculateNextMovement();
         }
 
-        public void CalculateNextSpriteAngle()
+        public override void CalculateNextSpriteAngle()
         {
             if (laserAbility.IsCoolingdown())
             {
                 double angle = Utils.GetAngleBetweenPoints(this.GetCenterPoint(), target.GetCenterPoint());
-                float degrees = (Math.Abs(Utils.RadiansToDegrees(angle)) + 90) % 360;
-                int bitmapIndex = (int)(degrees / bitmapAngleSize);
-                currentBitmap = rotatedBitmaps[bitmapIndex];
+                this.spriteDegrees = (Utils.RadiansToDegrees(angle) + 90f) % 360f;
             }
         }
 
@@ -79,18 +77,21 @@ namespace Blinkshot.Animations
             }
         }
 
-        public new bool IsColliding(Sprite other)
+        public override bool IsColliding(Sprite other)
         {
-            return base.IsColliding(other) || this.laser.IsColliding(other);
+            return this.isAlive && (base.IsColliding(other) || this.laser.IsColliding(other));
         }
 
         public override void Draw(Canvas canvas)
         {
+            if (!this.isAlive)
+                return;
+
             laser.Draw(canvas);
             base.Draw(canvas);
         }
 
-        public new void Reset()
+        public override void Reset()
         {
             base.Reset();
             laser.Reset();

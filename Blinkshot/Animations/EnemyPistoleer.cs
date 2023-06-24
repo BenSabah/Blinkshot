@@ -26,21 +26,16 @@ namespace Blinkshot.Animations
             projectile.SetInitLocation(this.x, this.y, angle);
         }
 
-        public new void CalculateNextMovement()
+        public override void CalculateNextMovement()
         {
             base.CalculateNextMovement();
             projectile.CalculateNextMovement();
-
-            CalculateNextSpriteAngle();
-            CalculateNextPosition();
         }
 
-        public void CalculateNextSpriteAngle()
+        public override void CalculateNextSpriteAngle()
         {
             double angle = Utils.GetAngleBetweenPoints(this.GetCenterPoint(), target.GetCenterPoint());
-            float degrees = (Math.Abs(Utils.RadiansToDegrees(angle)) + 90) % 360;
-            int bitmapIndex = (int)(degrees / bitmapAngleSize);
-            currentBitmap = rotatedBitmaps[bitmapIndex];
+            this.spriteDegrees = (Utils.RadiansToDegrees(angle) + 90f) % 360f;
         }
 
         public override void CalculateNextPosition()
@@ -66,8 +61,6 @@ namespace Blinkshot.Animations
         {
             if (this.isAlive)
             {
-                projectile.CalculateNextPosition();
-
                 if (shotAbility.IsCoolingdown())
                 {
                     shotAbility.ReduceAbilityTimer();
@@ -80,18 +73,21 @@ namespace Blinkshot.Animations
             }
         }
 
-        public new bool IsColliding(Sprite other)
+        public override bool IsColliding(Sprite other)
         {
-            return base.IsColliding(other) || this.projectile.IsColliding(other);
+            return this.isAlive && (base.IsColliding(other) || this.projectile.IsColliding(other));
         }
 
         public override void Draw(Canvas canvas)
         {
+            if (!this.isAlive)
+                return;
+
             projectile.Draw(canvas);
             base.Draw(canvas);
         }
 
-        public new void Reset()
+        public override void Reset()
         {
             base.Reset();
             projectile.Reset();

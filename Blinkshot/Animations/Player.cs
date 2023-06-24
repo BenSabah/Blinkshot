@@ -21,7 +21,7 @@ namespace Blinkshot.Animations
 
         public override void Draw(Canvas canvas)
         {
-            canvas.DrawBitmap(currentBitmap, x, y, null);
+            DrawRotatedBitmap(canvas);
         }
 
         public override void CalculateNextPosition()
@@ -61,11 +61,6 @@ namespace Blinkshot.Animations
         public bool IsDashing()
         {
             return dashActivated;
-        }
-
-        public new void Reset()
-        {
-            base.Reset();
         }
     }
 }

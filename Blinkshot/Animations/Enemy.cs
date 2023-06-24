@@ -12,14 +12,14 @@ namespace Blinkshot.Animations
             this.target = target;
         }
 
-        public new bool IsColliding(Sprite other)
+        public override bool IsColliding(Sprite other)
         {
             return this.isAlive && base.IsColliding(other);
         }
 
         public override void Draw(Canvas canvas)
         {
-            canvas.DrawBitmap(currentBitmap, x, y, null);
+            DrawRotatedBitmap(canvas);
         }
     }
 }

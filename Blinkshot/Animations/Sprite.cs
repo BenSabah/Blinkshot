@@ -6,9 +6,6 @@ namespace Blinkshot.Animations
 {
     public abstract class Sprite
     {
-        protected static readonly int bitmapAngles = 360;
-        protected static readonly int bitmapAngleSize = 360 / bitmapAngles;
-
         public Vector InitVector { get; set; }
         protected abstract int Width { get; }
         protected abstract int Height { get; }
@@ -28,9 +25,8 @@ namespace Blinkshot.Animations
         public bool isAlive = true;
 
 
-        protected Bitmap originlBitmap;
-        protected Bitmap[] rotatedBitmaps;
-        protected Bitmap currentBitmap;
+        protected Bitmap scaledBitmap;
+        protected float spriteDegrees = 0f;
 
         public Sprite(int frameWidth, int frameHeight, Resources resources, Vector initVector)
         {
@@ -46,25 +42,38 @@ namespace Blinkshot.Animations
         {
             if (bitmap != null)
             {
-                this.originlBitmap = bitmap;
-                this.rotatedBitmaps = Utils.CalculateBitmaps(originlBitmap, bitmapAngles, this.Width, this.Height);
-                this.currentBitmap = rotatedBitmaps[0];
+                this.scaledBitmap = Utils.ScaleBitmap(bitmap, this.Width, this.Height);
+                if (this.scaledBitmap != bitmap)
+                {
+                    bitmap.Recycle();
+                }
             }
+        }
+
+        protected void DrawRotatedBitmap(Canvas canvas)
+        {
+            if (this.scaledBitmap == null)
+                return;
+
+            float cx = this.x + this.Width / 2f;
+            float cy = this.y + this.Height / 2f;
+            canvas.Save();
+            canvas.Rotate(this.spriteDegrees, cx, cy);
+            canvas.DrawBitmap(this.scaledBitmap, this.x, this.y, null);
+            canvas.Restore();
         }
 
         public abstract void Draw(Canvas canvas);
 
-        public void CalculateNextSpriteAngle()
+        public virtual void CalculateNextSpriteAngle()
         {
-            if (this.currentBitmap != null)
+            if (this.scaledBitmap != null)
             {
-                float degrees = (Math.Abs(Utils.RadiansToDegrees(Angle)) + 90) % 360;
-                int bitmapIndex = (int)(degrees / bitmapAngleSize);
-                currentBitmap = rotatedBitmaps[bitmapIndex];
+                this.spriteDegrees = (Utils.RadiansToDegrees(Angle) + 90f) % 360f;
             }
         }
 
-        public void CalculateNextMovement()
+        public virtual void CalculateNextMovement()
         {
             CalculateNextSpriteAngle();
             CalculateNextPosition();
@@ -157,7 +166,7 @@ namespace Blinkshot.Animations
             return new Point(this.x + this.Width / 2, this.y + this.Height / 2);
         }
 
-        public bool IsColliding(Sprite other)
+        public virtual bool IsColliding(Sprite other)
         {
             int thisLeftX = this.x;
             int thisRightX = this.x + this.Width;
@@ -169,10 +178,8 @@ namespace Blinkshot.Animations
             int otherTopY = other.y;
             int otherBottomY = other.y + other.Height;
 
-            bool xCollision = (otherLeftX >= thisLeftX && otherLeftX <= thisRightX) || (otherRightX >= thisLeftX && otherRightX <= thisRightX);
-            bool yCollision = (otherTopY >= thisTopY && otherTopY <= thisBottomY) || (otherBottomY >= thisTopY && otherBottomY <= thisBottomY);
-
-            return xCollision && yCollision;
+            return thisLeftX < otherRightX && thisRightX > otherLeftX &&
+                   thisTopY < otherBottomY && thisBottomY > otherTopY;
         }
 
         public void ResetLocation()
@@ -183,7 +190,7 @@ namespace Blinkshot.Animations
             this.Angle = Utils.getRandomAngle();
         }
 
-        public void Reset()
+        public virtual void Reset()
         {
             isAlive = true;
             ResetLocation();
