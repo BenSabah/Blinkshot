@@ -13,6 +13,8 @@ namespace Blinkshot.Animations
         private readonly int frameHeight;
 
         public bool IsRunning { get; set; }
+        private volatile bool isLoopActive = true;
+        private const int TargetFrameMs = 16;
         double angle = 0;
         double distance = 0;
         double actualDistance = 0;
@@ -33,7 +35,14 @@ namespace Blinkshot.Animations
 
         public MovementView(Context context, int frameWidth, int frameHeight) : base(context)
         {
-            this.bg = BitmapFactory.DecodeResource(Resources, Resource.Drawable.BG2);
+            Bitmap rawBg = BitmapFactory.DecodeResource(Resources, Resource.Drawable.BG2);
+            this.bg = (frameWidth > 0 && frameHeight > 0)
+                ? Bitmap.CreateScaledBitmap(rawBg, frameWidth, frameHeight, true)
+                : rawBg;
+            if (this.bg != rawBg)
+            {
+                rawBg.Recycle();
+            }
             this.frameWidth = frameWidth;
             this.frameHeight = frameHeight;
 
@@ -61,9 +70,10 @@ namespace Blinkshot.Animations
                     canvas.DrawBitmap(bg, 0, 0, null);
                     player.Draw(canvas);
                     joystick.Draw(canvas);
-                    if (enemyRammer.isAlive) enemyRammer.Draw(canvas);
-                    if (enemyPistoleer.isAlive) enemyPistoleer.Draw(canvas);
-                    if (enemyRailgunner.isAlive) enemyRailgunner.Draw(canvas);
+                    foreach (Enemy enemy in enemies)
+                    {
+                        if (enemy.isAlive) enemy.Draw(canvas);
+                    }
 
                     Holder.UnlockCanvasAndPost(canvas);
                 }
@@ -74,43 +84,77 @@ namespace Blinkshot.Animations
         {
             this.kills = kills;
             this.deaths = deaths;
-            this.thread.Start();
+            this.isLoopActive = true;
+            this.IsRunning = true;
+            if (this.thread.GetState() == Thread.State.New)
+            {
+                this.thread.Start();
+            }
+        }
+
+        public void Stop()
+        {
+            this.IsRunning = false;
+            this.isLoopActive = false;
         }
 
         public void Run()
         {
-            while (true)
+            while (isLoopActive)
             {
-                while (IsRunning)
+                if (!IsRunning)
                 {
+                    Thread.Sleep(50);
+                    continue;
+                }
 
-                    drawSurface();
-                    bool hasAbilityTimeLeft = player.IsDashing();
+                long frameStart = System.Environment.TickCount64;
 
-                    handleEnemies(hasAbilityTimeLeft);
+                drawSurface();
+                bool hasAbilityTimeLeft = player.IsDashing();
 
-                    if (player.isAlive)
+                handleEnemies(hasAbilityTimeLeft);
+
+                if (player.isAlive)
+                {
+                    bool playerWasHit = false;
+                    if (!hasAbilityTimeLeft)
                     {
-                        bool playerWasHit = !hasAbilityTimeLeft && (enemyRammer.IsColliding(player) || enemyPistoleer.IsColliding(player) || enemyRailgunner.IsColliding(player));
-                        player.isAlive = !playerWasHit;
-
-                        if (playerWasHit)
+                        foreach (Enemy enemy in enemies)
                         {
-                            player.Reset();
-                            enemyRammer.Reset();
-                            enemyPistoleer.Reset();
-                            enemyRailgunner.Reset();
-                            deaths++;
-                        }
-                        else
-                        {
-                            player.CalculateNextControlledMovement(this.angle, this.distance);
-                            joystick.CalculateNextControlledMovement(this.angle, this.distance);
-                            enemyRammer.CalculateNextMovement();
-                            enemyPistoleer.CalculateNextMovement();
-                            enemyRailgunner.CalculateNextMovement();
+                            if (enemy.isAlive && enemy.IsColliding(player))
+                            {
+                                playerWasHit = true;
+                                break;
+                            }
                         }
                     }
+
+                    if (playerWasHit)
+                    {
+                        player.Reset();
+                        foreach (Enemy enemy in enemies)
+                        {
+                            enemy.Reset();
+                        }
+                        deaths++;
+                    }
+                    else
+                    {
+                        player.CalculateNextControlledMovement(this.angle, this.distance);
+                        joystick.CalculateNextControlledMovement(this.angle, this.distance);
+                        foreach (Enemy enemy in enemies)
+                        {
+                            if (enemy.isAlive) enemy.CalculateNextMovement();
+                        }
+                    }
+                }
+
+                int elapsed = (int)(System.Environment.TickCount64 - frameStart);
+                int sleepMs = TargetFrameMs - elapsed;
+                if (sleepMs > 0)
+                {
+                    Thread.Sleep(sleepMs);
                 }
             }
         }
@@ -158,7 +202,6 @@ namespace Blinkshot.Animations
                     break;
             }
 
-            Invalidate();
             return true;
         }
 

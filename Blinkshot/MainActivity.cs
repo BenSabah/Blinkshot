@@ -31,13 +31,18 @@ namespace Blinkshot
         private int deaths;
 
         private const int NotificationId = 1;
-        private const string ChannelId = "cool_channel_lol_id";
-        private const string ChannelName = "Cool Channel";
-        private const string ChannelDescription = "Hello!";
+        private const string ChannelId = "blinkshot_breaks";
+        private const string ChannelName = "Break Reminders";
+        private const string ChannelDescription = "Reminds you to take a break while playing Blinkshot";
+        private const int BreakTimerSeconds = 1800; // 30 minutes
+        private const int StatsPollIntervalMs = 200;
 
         private Timer timer;
         private int secondsRemaining;
         private Handler timerHandler;
+        private Handler statsHandler;
+        private int lastDisplayedKills = -1;
+        private int lastDisplayedDeaths = -1;
 
         private SQLiteConnection dbCon;
 
@@ -93,10 +98,8 @@ namespace Blinkshot
         {
             string deviceId = GetDeviceId();
 
-            UserData userData;
-            try { userData = this.dbCon.Get<UserData>(deviceId); }
-            catch { userData = new UserData(); }
-            return userData;
+            UserData userData = this.dbCon.Find<UserData>(deviceId);
+            return userData ?? new UserData();
         }
 
         private string GetDeviceId()
@@ -107,39 +110,36 @@ namespace Blinkshot
 
         private void BtStart_Click(object sender, System.EventArgs e)
         {
-            System.Console.WriteLine("Start!");
-            if (timer != null)
+            StopBreakTimer();
+
+            if (movementView == null)
             {
-                timer.Stop();
-                timer.Dispose();
+                movementView = new MovementView(this, frame.Width, frame.Height);
             }
 
             StartTimer();
             UpdateTimerText();
+            StartStatsPolling();
 
-            System.Threading.Thread thread = new System.Threading.Thread(BackgroundThreadCode);
-            thread.Start();
             btPauseResume.Visibility = ViewStates.Visible;
             tvKills.Visibility = ViewStates.Visible;
             tvDeaths.Visibility = ViewStates.Visible;
             tvTimer.Visibility = ViewStates.Visible;
-            frame.RemoveAllViews();
-            frame.AddView(btPauseResume);
-            frame.AddView(movementView);
-            frame.AddView(tvKills);
-            frame.AddView(tvDeaths);
-            frame.AddView(btPauseQuit);
-            frame.AddView(tvTimer);
+            FindViewById<ViewGroup>(Resource.Id.menuLayout).Visibility = ViewStates.Gone;
+            if (movementView.Parent == null)
+            {
+                frame.AddView(movementView, 0);
+            }
             movementView.Start(this.kills, this.deaths);
         }
 
         private void StartTimer()
         {
-            secondsRemaining = 10; // Or any desired initial value
-            timerHandler = new Handler();
+            secondsRemaining = BreakTimerSeconds;
+            timerHandler = new Handler(Looper.MainLooper);
 
             timer = new Timer();
-            timer.Interval = 1000; // 1 second
+            timer.Interval = 1000;
             timer.Elapsed += Timer_Elapsed;
 
             timer.Start();
@@ -148,20 +148,65 @@ namespace Blinkshot
         {
             secondsRemaining--;
 
-            if (secondsRemaining <= 1)
+            if (secondsRemaining <= 0)
             {
-                timer.Stop();
-                timer.Dispose();
+                StopBreakTimer();
 
                 RunOnUiThread(() =>
                 {
-                    ShowNotification("You've been playing for too long, take a break!");
+                    ShowNotification("You've been playing for a while — consider taking a short break!");
                 });
             }
             else
             {
-                timerHandler.Post(UpdateTimerText);
+                timerHandler?.Post(UpdateTimerText);
             }
+        }
+
+        private void StopBreakTimer()
+        {
+            if (timer != null)
+            {
+                timer.Stop();
+                timer.Dispose();
+                timer = null;
+            }
+        }
+
+        private void StartStatsPolling()
+        {
+            isThreadRunning = true;
+            statsHandler = new Handler(Looper.MainLooper);
+            statsHandler.Post(UpdateStatsText);
+        }
+
+        private void StopStatsPolling()
+        {
+            isThreadRunning = false;
+            statsHandler?.RemoveCallbacks(UpdateStatsText);
+        }
+
+        private void UpdateStatsText()
+        {
+            if (!isThreadRunning)
+                return;
+
+            if (movementView != null)
+            {
+                int currentKills = movementView.GetKills();
+                int currentDeaths = movementView.GetDeaths();
+                if (currentKills != lastDisplayedKills || currentDeaths != lastDisplayedDeaths)
+                {
+                    this.kills = currentKills;
+                    this.deaths = currentDeaths;
+                    lastDisplayedKills = currentKills;
+                    lastDisplayedDeaths = currentDeaths;
+                    tvKills.Text = $"Kills: {kills}";
+                    tvDeaths.Text = $"Deaths: {deaths}";
+                }
+            }
+
+            statsHandler?.PostDelayed(UpdateStatsText, StatsPollIntervalMs);
         }
 
 
@@ -173,60 +218,45 @@ namespace Blinkshot
 
             RunOnUiThread(() =>
             {
-                // Update the timer text in your UI
                 tvTimer.Text = string.Format("{0:D2}:{1:D2}:{2:D2}", hours, minutes, seconds);
             });
         }
 
-        private void UpdateTimer()
-        {
-            secondsRemaining--;
-
-            if (secondsRemaining <= 1)
-            {
-                timerHandler.RemoveCallbacks(UpdateTimer);
-                ShowNotification("You've been playing for too long, take a break!");
-            }
-            else
-            {
-                RunOnUiThread(() =>
-                {
-                    UpdateTimerText();
-                });
-
-                timerHandler.PostDelayed(UpdateTimer, 1000); // Schedule next timer update
-            }
-        }
-
         private void BtQuit_Click(object sender, System.EventArgs e)
         {
-            System.Console.WriteLine("Quit!");
-            System.Environment.Exit(0);
+            Finish();
         }
         private void BtPauseResume_Click(object sender, System.EventArgs e)
         {
+            if (movementView == null)
+                return;
+
             movementView.IsRunning = !movementView.IsRunning;
-            btPauseResume.Text = (movementView.IsRunning) ? "PAUSE" : "RESUME";
-            if (btPauseQuit.Visibility == ViewStates.Visible)
-            {
-                btPauseQuit.Visibility = ViewStates.Invisible;
-            }
-            else
-            {
-                btPauseQuit.Visibility = ViewStates.Visible;
-            }
+            btPauseResume.Text = movementView.IsRunning
+                ? GetString(Resource.String.Pause)
+                : GetString(Resource.String.Resume);
+            btPauseQuit.Visibility = (btPauseQuit.Visibility == ViewStates.Visible)
+                ? ViewStates.Invisible
+                : ViewStates.Visible;
         }
 
         private void BtPauseQuit_Click(object sender, System.EventArgs e)
         {
-            this.deaths = movementView.GetDeaths();
-            this.kills = movementView.GetKills();
+            if (movementView != null)
+            {
+                this.deaths = movementView.GetDeaths();
+                this.kills = movementView.GetKills();
+            }
             SaveUserDataToDb();
-            System.Environment.Exit(0);
+            movementView?.Stop();
+            Finish();
         }
 
         private void SaveUserDataToDb()
         {
+            if (dbCon == null)
+                return;
+
             UserData ud = new UserData()
             {
                 DeviceId = GetDeviceId(),
@@ -239,10 +269,30 @@ namespace Blinkshot
         public override void OnWindowFocusChanged(bool hasFocus)
         {
             base.OnWindowFocusChanged(hasFocus);
-            if (hasFocus)
+            if (hasFocus && movementView == null && frame.Width > 0 && frame.Height > 0)
             {
                 movementView = new MovementView(this, frame.Width, frame.Height);
             }
+        }
+
+        protected override void OnPause()
+        {
+            base.OnPause();
+            if (movementView != null)
+            {
+                this.kills = movementView.GetKills();
+                this.deaths = movementView.GetDeaths();
+                SaveUserDataToDb();
+            }
+        }
+
+        protected override void OnDestroy()
+        {
+            StopStatsPolling();
+            StopBreakTimer();
+            movementView?.Stop();
+            dbCon?.Close();
+            base.OnDestroy();
         }
 
         private void CreateNotificationChannel()
@@ -266,7 +316,7 @@ namespace Blinkshot
             PendingIntent pendingIntent = PendingIntent.GetActivity(this, 0, intent, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 
             NotificationCompat.Builder builder = new NotificationCompat.Builder(this, ChannelId)
-                .SetContentTitle("My Notification")
+                .SetContentTitle("Blinkshot")
                 .SetContentText(message)
                 .SetSmallIcon(Resource.Drawable.notification_icon)
                 .SetAutoCancel(true)
@@ -276,23 +326,8 @@ namespace Blinkshot
             notificationManager.Notify(NotificationId, builder.Build());
         }
 
-        void BackgroundThreadCode()
-        {
-            while (isThreadRunning)
-            {
-                RunOnUiThread(() =>
-                {
-                    this.kills = movementView.GetKills();
-                    this.deaths = movementView.GetDeaths();
-                    tvKills.Text = $"Kills: {kills}";
-                    tvDeaths.Text = $"Deaths: {deaths}";
-                });
-            }
-        }
-
         public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Android.Content.PM.Permission[] grantResults)
         {
-            Xamarin.Essentials.Platform.OnRequestPermissionsResult(requestCode, permissions, grantResults);
             base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
         }
     }
