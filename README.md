@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Blinkshot/Resources/drawable/Player.png" alt="Blinkshot Player" width="128" height="128" />
+  <img src="Assets/app.png" alt="Blinkshot Icon" width="256" height="256" />
 </p>
 
 <h1 align="center">Blinkshot</h1>
