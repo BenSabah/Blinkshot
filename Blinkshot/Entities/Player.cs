@@ -1,14 +1,17 @@
+using Blinkshot.Core;
+using Blinkshot.Models;
+using Blinkshot.UI;
 using Android.Content.Res;
 using Android.Graphics;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.Entities
 {
     public class Player : ControlledSprite
     {
         protected override int Width { get => 100; }
         protected override int Height { get => 100; }
 
-        protected override int TopSpeed { get => 20; }
+        protected override int TopSpeed { get => 12; }
         private int DashMultiplier { get => 3; }
 
         public AbilityHandler dashAbility = new AbilityHandler(15, 50);

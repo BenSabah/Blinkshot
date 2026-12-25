@@ -1,14 +1,17 @@
+using Blinkshot.Core;
+using Blinkshot.Models;
+using Blinkshot.UI;
 using Android.Content.Res;
 using Android.Graphics;
 using Java.Lang;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.Entities
 {
     public class EnemyPistoleer : Enemy
     {
         protected override int Width => 90;
         protected override int Height => 90;
-        protected override int TopSpeed => 8;
+        protected override int TopSpeed => 5;
 
         private AbilityHandler shotAbility = new AbilityHandler(0, 150);
         public PistoleerProjectile projectile;

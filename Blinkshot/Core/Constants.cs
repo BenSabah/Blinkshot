@@ -1,4 +1,5 @@
-namespace Blinkshot
+using Blinkshot.Models;
+namespace Blinkshot.Core
 {
     public static class Constants
     {

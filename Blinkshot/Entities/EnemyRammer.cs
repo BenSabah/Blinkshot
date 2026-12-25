@@ -1,11 +1,14 @@
+using Blinkshot.Core;
+using Blinkshot.Models;
+using Blinkshot.UI;
 using Android.Content.Res;
 using Android.Graphics;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.Entities
 {
     public class EnemyRammer : Enemy
     {
-        protected override int TopSpeed => 8;
+        protected override int TopSpeed => 5;
         protected override int Width => 90;
         protected override int Height => 90;
 

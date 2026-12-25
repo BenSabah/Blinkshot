@@ -1,9 +1,12 @@
+using Blinkshot.Core;
+using Blinkshot.Entities;
+using Blinkshot.Models;
 using Android.Content;
 using Android.Graphics;
 using Android.Views;
 using Java.Lang;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.UI
 {
     internal class MovementView : SurfaceView, IRunnable
     {

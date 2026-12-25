@@ -1,6 +1,9 @@
+using Blinkshot.Core;
+using Blinkshot.Entities;
+using Blinkshot.Models;
 using Android.Graphics;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.UI
 {
     public class Joystick : ControlledSprite
     {

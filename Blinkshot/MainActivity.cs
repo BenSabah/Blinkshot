@@ -9,7 +9,8 @@ using AndroidX.Core.App;
 using SQLite;
 using System.IO;
 using System.Timers;
-using Blinkshot.Animations;
+using Blinkshot.Models;
+using Blinkshot.UI;
 
 namespace Blinkshot
 {
@@ -84,7 +85,9 @@ namespace Blinkshot
 
         private string GetDbPath()
         {
-            return Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Personal), "Blinkshot.DB");
+            string dir = FilesDir.AbsolutePath;
+            Directory.CreateDirectory(dir);
+            return Path.Combine(dir, "Blinkshot.DB");
         }
 
         private void LoadUserDataFromDb()

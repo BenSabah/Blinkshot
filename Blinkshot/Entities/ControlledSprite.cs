@@ -1,6 +1,9 @@
+using Blinkshot.Core;
+using Blinkshot.Models;
+using Blinkshot.UI;
 using Android.Content.Res;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.Entities
 {
     public abstract class ControlledSprite : Sprite
     {

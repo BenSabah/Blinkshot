@@ -1,8 +1,11 @@
+using Blinkshot.Core;
+using Blinkshot.Models;
+using Blinkshot.UI;
 using Android.Content.Res;
 using Android.Graphics;
 using Java.Lang;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.Entities
 {
     public abstract class Sprite
     {

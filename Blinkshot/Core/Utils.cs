@@ -4,7 +4,7 @@ using Java.Util;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Blinkshot
+namespace Blinkshot.Core
 {
     public static class Utils
     {

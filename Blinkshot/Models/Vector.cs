@@ -1,6 +1,6 @@
 using Android.Graphics;
 
-namespace Blinkshot
+namespace Blinkshot.Models
 {
     public class Vector
     {

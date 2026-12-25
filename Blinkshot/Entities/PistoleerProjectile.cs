@@ -1,11 +1,14 @@
+using Blinkshot.Core;
+using Blinkshot.Models;
+using Blinkshot.UI;
 using Android.Content.Res;
 using Android.Graphics;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.Entities
 {
     public class PistoleerProjectile : Enemy
     {
-        protected override int TopSpeed => 10;
+        protected override int TopSpeed => 6;
 
         protected override int Width => 40;
 

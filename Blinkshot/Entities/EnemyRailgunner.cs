@@ -1,14 +1,17 @@
+using Blinkshot.Core;
+using Blinkshot.Models;
+using Blinkshot.UI;
 using Android.Content.Res;
 using Android.Graphics;
 using Java.Lang;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.Entities
 {
     public class EnemyRailgunner : Enemy
     {
         protected override int Width => 90;
         protected override int Height => 90;
-        protected override int TopSpeed => 6;
+        protected override int TopSpeed => 4;
 
         private AbilityHandler laserAbility = new AbilityHandler(100, 200);
         private Laser laser;

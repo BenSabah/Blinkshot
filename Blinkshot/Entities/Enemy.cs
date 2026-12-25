@@ -1,7 +1,10 @@
+using Blinkshot.Core;
+using Blinkshot.Models;
+using Blinkshot.UI;
 using Android.Content.Res;
 using Android.Graphics;
 
-namespace Blinkshot.Animations
+namespace Blinkshot.Entities
 {
     public abstract class Enemy : Sprite
     {

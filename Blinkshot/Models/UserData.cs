@@ -1,6 +1,6 @@
 using SQLite;
 
-namespace Blinkshot
+namespace Blinkshot.Models
 {
     public class UserData
     {

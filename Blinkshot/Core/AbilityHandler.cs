@@ -1,4 +1,4 @@
-namespace Blinkshot.Animations
+namespace Blinkshot.Core
 {
     public class AbilityHandler
     {
