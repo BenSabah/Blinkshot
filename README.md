@@ -1,59 +1,69 @@
-# Blinkshot
+<p align="center">
+  <img src="Blinkshot/Resources/drawable/Player.png" alt="Blinkshot Player" width="128" height="128" />
+</p>
 
-A top-down 2D Android arena game built with C# and Xamarin.Android. Move with an on-screen joystick, dodge projectiles and lasers, dash through danger with invincibility frames, and survive against three distinct enemy types.
+<h1 align="center">Blinkshot</h1>
+
+<p align="center">
+  Fast-paced top-down 2D Android arena game — dodge bullets, outrun lasers, and dash right through danger. Built in C# with .NET for Android (<code>net11.0-android</code>) and SQLite.
+</p>
+
+## Sprites
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="Blinkshot/Resources/drawable/Player.png" width="64" height="64" alt="Player" /><br /><strong>Player</strong></td>
+      <td align="center"><img src="Blinkshot/Resources/drawable/Pistoleer.png" width="64" height="64" alt="Pistoleer" /><br /><strong>Pistoleer</strong></td>
+      <td align="center"><img src="Blinkshot/Resources/drawable/RailGunner.png" width="64" height="64" alt="Railgunner" /><br /><strong>Railgunner</strong></td>
+      <td align="center"><img src="Blinkshot/Resources/drawable/Rammer.png" width="64" height="64" alt="Rammer" /><br /><strong>Rammer</strong></td>
+      <td align="center"><img src="Blinkshot/Resources/drawable/Projectile.png" width="48" height="48" alt="Projectile" /><br /><strong>Projectile</strong></td>
+    </tr>
+  </table>
+</p>
 
 ## Features
 
-- **Virtual Joystick Movement:** Smooth analog movement with a dedicated on-screen joystick.
-- **Dash Ability:** Quick dash with invincibility frames (i-frames) to dodge incoming attacks and take down enemies.
-- **Enemy Types:**
-  - **Pistoleer** — tracks the player and fires projectiles.
-  - **Railgunner** — locks on and fires a high-speed laser beam.
-  - **Rammer** — rushes directly toward the player.
-- **Persistent Stats:** Kills and deaths are saved locally per device using SQLite (`Blinkshot.DB`).
-- **Start & Pause Menus:** Built-in start, pause, resume, and save-and-quit controls.
-- **Break Reminder Timer:** In-game countdown timer that sends an Android notification when it expires.
+- **Virtual Joystick Movement** — Smooth analog movement driven by an on-screen joystick.
+- **Dash with i-Frames** — Tap with a second finger to dash through incoming danger and eliminate enemies on contact.
+- **Three Enemy Types**
+  - **Pistoleer** — Tracks the player and fires projectiles.
+  - **Railgunner** — Locks on with a targeting line, then fires a high-speed laser beam.
+  - **Rammer** — Relentlessly chases the player across the arena.
+- **Persistent Stats** — Kills and deaths are saved per device using SQLite (`Blinkshot.DB`), automatically saved on pause and exit.
+- **Start & Pause Menus** — Built-in start, pause, resume, and save-and-quit controls.
+- **Break Reminder Timer** — 30-minute countdown timer with an Android notification reminder.
 
-## Project Structure
+## Requirements
 
-```text
-Blinkshot.sln
-Blinkshot/
-├── MainActivity.cs              # Activity lifecycle, UI, menus, SQLite stats, timer & notifications
-├── Constants.cs                 # Default joystick position and level spawn settings
-├── UserData.cs                  # SQLite model for kills/deaths
-├── Utils.cs                     # Helper utilities
-├── Vector.cs                    # 2D vector and angle math
-├── Animations/
-│   ├── MovementView.cs          # Main game surface/loop
-│   ├── Joystick.cs              # On-screen joystick input
-│   ├── AbilityHandler.cs        # Dash/ability handling
-│   ├── Player.cs                # Player entity
-│   ├── Enemy.cs                 # Base enemy class
-│   ├── EnemyPistoleer.cs        # Projectile enemy
-│   ├── EnemyRailgunner.cs       # Laser enemy
-│   ├── EnemyRammer.cs           # Chaser enemy
-│   ├── PistoleerProjectile.cs   # Enemy bullet entity
-│   ├── Laser.cs                 # Railgunner beam entity
-│   ├── Sprite.cs                # Base sprite
-│   └── ControlledSprite.cs      # Input-controlled sprite
-├── Properties/
-│   ├── AndroidManifest.xml      # Package: com.companyname.blinkshot (min SDK 21, target SDK 31)
-│   └── AssemblyInfo.cs
-└── Resources/                   # Sprites, layouts, icons, and strings
-```
+- **OS:** Android 7.0+ (API 24+)
+- **For prebuilt releases:** Download the latest APK from [Releases](https://github.com/BenSabah/Blinkshot/releases) and install it on your device.
+- **For building from source:** [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) with the `android` workload (`dotnet workload install android`) and the Android SDK.
 
-## Tech Stack & Requirements
+## Building from Source
 
-- **Language:** C#
-- **Framework:** Xamarin.Android (`TargetFrameworkVersion` v12.0)
-- **Android SDK:** Min API 21 (Android 5.0), Target API 31 (Android 12)
-- **Storage:** SQLite (`sqlite-net-pcl`)
-- **IDE:** Visual Studio 2022 with the *Mobile development with .NET* (Xamarin) workload
-
-## Building & Running
+### Visual Studio
 
 1. Open `Blinkshot.sln` in Visual Studio.
-2. Restore NuGet packages.
-3. Select an Android emulator or connected device (API 21+).
-4. Build and deploy (`Debug` or `Release`, `Any CPU`).
+2. Restore NuGet packages (`sqlite-net-pcl`, `Xamarin.AndroidX.AppCompat`, `Xamarin.Google.Android.Material`).
+3. Set the configuration to **Release** and platform to **Any CPU**.
+4. Select an Android emulator or device (API 24+) and build/deploy.
+
+### Command Line (.NET CLI)
+
+```powershell
+dotnet workload install android
+dotnet publish Blinkshot/Blinkshot.csproj -f net11.0-android -c Release -p:AndroidPackageFormat=apk
+```
+
+## Releases (CI/CD)
+
+This repository uses GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
+
+- Triggering **workflow_dispatch** builds a signed Release APK and uploads it as a workflow artifact.
+- Pushing an annotated version tag matching `v*` (for example `v1.0.0`) builds the Release APK and publishes a GitHub Release with generated release notes:
+
+```powershell
+git tag -a v1.0.0 -m "v1.0.0: Initial release"
+git push github v1.0.0
+```
