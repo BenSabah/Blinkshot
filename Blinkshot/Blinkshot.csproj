@@ -15,7 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <AndroidResource Include="..\Assets\app.png" Link="Resources\drawable\app_icon.png" />
+    <AndroidResource Include="..\Assets\logo.png" Link="Resources\drawable\app_icon.png" />
   </ItemGroup>
 
   <ItemGroup>

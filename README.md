@@ -1,6 +1,8 @@
-<p align="center">
-  <img src="Assets/app.png" alt="Blinkshot Icon" width="256" height="256" />
-</p>
+<div align="center">
+
+![Blinkshot Icon](Assets/logo.png)
+
+</div>
 
 <h1 align="center">Blinkshot</h1>
 
